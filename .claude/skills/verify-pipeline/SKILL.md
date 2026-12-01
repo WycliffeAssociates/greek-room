@@ -133,6 +133,7 @@ E2E_KEEP=1 python3 pipeline-worker/e2e/test_e2e.py     # leave the run up for de
 - Before each submit the test runs `verify.sh clear <user>/<repo>` and deletes that repo's downloaded results, so a case can't pass on objects an earlier case uploaded. Keep that rule for any new case: the worker cases share one repo.
 - A case's fault plan (`kill_on_attempts`) runs `verify.sh fault kill-container` once an attempt is 20 s old. The case fails if a planned kill didn't happen. Its expected `expect_status`, `expect_attempts` and `expect_error` are written out, not derived from the plan.
 - Each run uses its own `VERIFY_RUN_ID=e2e-<timestamp>` and runs `down` at the end, even after a failure. With `E2E_KEEP=1` it prints the `down` command instead. Evidence stays in `/tmp/greekroom-verify/e2e-<timestamp>/evidence/` either way.
+- CI: `.github/workflows/pipeline-e2e.yml` runs it on GitHub Actions. Pull requests that touch the pipeline run two parallel jobs, `runner_fixture_3jn,runner_nosource_3jn` and `worker_crash_then_retry`. The nightly run and a manual run (with an optional `cases` input) run every case. Each job uploads its run directory (logs and evidence) as an artifact.
 - When a pinned finding changes on purpose, update the case's `markers` in `CASES` together with the feature file.
 - It covers the crash retry and the 3-attempt cap, but not the job queue API or `POST /jobs/retry`. Drive those by hand.
 
