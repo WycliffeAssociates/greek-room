@@ -32,5 +32,5 @@ Preconditions:
 
 - **The allowlist isn't applied.** The pipeline calls the check with an empty language code (`run_duplicate_check(repo_dir, "", "", ...)` in `pipeline-worker/webhook.py`). So `truly truly` in the fixture is reported even though `legitimate_duplicates.jsonl` exempts it for `eng`. That's current behavior, recorded as found on 2026-11-20. If a change passes the repo's language code, the fixture should drop to `1 instance` and `es_ulb_test` may drop too. Re-baseline both and say so.
 - Real repeated names in genealogies (e.g. `abraham abraham` in "Abraham, Abraham" calls) are legitimately reported today. A drop in those counts after a change is a behavior change to explain, not an improvement to claim.
-- The counts are pinned to `es_ulb_test` at commit `f665550`. Check `git ls-remote https://content.bibletranslationtools.org/anonymouswalker/es_ulb_test master` before treating a count change as a regression.
+- The counts match `es_ulb_test` at commit `f665550`. The repo was archived on WACS (read-only) on 2026-12-01 to keep it there. If a count changes anyway, check `git ls-remote https://content.bibletranslationtools.org/anonymouswalker/es_ulb_test master` before treating a count change as a regression.
 - The report has a generation timestamp. Compare findings, not bytes.

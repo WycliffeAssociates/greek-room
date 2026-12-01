@@ -144,7 +144,7 @@ E2E_KEEP=1 python3 pipeline-worker/e2e/test_e2e.py     # leave the run up for de
 - `wrangler dev` reaches the S3 mock through the docker0 gateway (`172.17.0.1`). If Docker uses a different bridge, the script reads the docker0 address. Doctor's `endpoint=` line shows what the containers got.
 - The worker only reports `done`/`failed` on its 60 s check, so `wait worker` takes at least about a minute even for a fast job.
 - A job whose repo `manifest.yaml` lists no `dublin_core.source` uploads only the Wildebeest and duplicate reports, and still finishes `done`. That's by design (`fetch_source_for_alignment` returns None), not a pass for alignment. The `verify-nosource_3jn_text_ulb` fixture covers it.
-- Don't push to `anonymouswalker/es_ulb_test` as part of verification. Its expected findings in `features/` are pinned to its current content (commit `f665550`). If the repo changes, re-baseline those numbers from one run and say so.
+- `anonymouswalker/es_ulb_test` is archived on WACS (read-only since 2026-12-01), so its content stays at commit `f665550`, which the expected findings in `features/` match. If it is ever unarchived and changed, re-baseline those numbers from one run and say so.
 - `minio/minio` is no longer pullable from Docker Hub. That's why the mock is `adobe/s3mock:3.12.0`.
 
 ## Helpers
