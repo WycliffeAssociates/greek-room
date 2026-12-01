@@ -6,16 +6,16 @@ bucket back through verify.sh. It passes only when the exact set of report
 objects is there with the right content types and the reports contain the
 findings measured in .claude/skills/verify-pipeline/features/.
 
-Run from the repo root with `.virtual/bin/python pipeline-worker/e2e/test_e2e.py`,
-or `../../.virtual/bin/python -m unittest` from this directory. Needs the repo
-venv (`.virtual`), Docker, node with pipeline-worker-container/node_modules
+Run from the repo root with `python3 pipeline-worker/e2e/test_e2e.py`, or
+`python3 -m unittest` from this directory. It uses only the standard library, so
+any Python 3 works, a venv or not; verify.sh runs its helpers with the same
+interpreter. Needs Docker, node with pipeline-worker-container/node_modules
 installed, and network access to WACS. A full run takes about 12 minutes once the
 images are built; the first build adds several more.
 
 Env:
   E2E_CASES  comma list of case names to run (default: all). See CASES.
   E2E_KEEP   set to 1 to leave the run up for debugging instead of `verify.sh down`.
-  VERIFY_PYTHON  run with another interpreter than the repo's .virtual (also used by verify.sh).
 """
 
 import json
@@ -33,12 +33,6 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 VERIFY = Path(__file__).resolve().parent / "verify.sh"
-VENV = VERIFY.parents[2] / ".virtual"
-if Path(sys.prefix).resolve() != VENV.resolve() and not os.environ.get("VERIFY_PYTHON"):
-    raise SystemExit(
-        f"test_e2e.py must run from the repo venv: {VENV}/bin/python {Path(__file__).resolve()}\n"
-        f"(running {sys.executable}; set VERIFY_PYTHON to use another interpreter on purpose)"
-    )
 HTML, ZIP, JSON = "text/html", "application/zip", "application/json"
 
 

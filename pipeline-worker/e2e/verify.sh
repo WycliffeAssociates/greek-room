@@ -5,8 +5,8 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-PY="${VERIFY_PYTHON:-$REPO_ROOT/.virtual/bin/python}"   # host Python; containers use their own
-[ -x "$PY" ] || { echo "error: venv missing at $PY; create it from the repo root: python3 -m venv .virtual" >&2; exit 1; }
+PY="${VERIFY_PYTHON:-$(command -v python3 || true)}"   # host Python, stdlib only; containers use their own
+[ -n "$PY" ] && [ -x "$PY" ] || { echo "error: no python3 found; install Python 3 or set VERIFY_PYTHON" >&2; exit 1; }
 RUN_ID="${VERIFY_RUN_ID:-default}"
 RUN_DIR="${VERIFY_RUN_DIR:-/tmp/greekroom-verify/$RUN_ID}"
 EVIDENCE="$RUN_DIR/evidence"

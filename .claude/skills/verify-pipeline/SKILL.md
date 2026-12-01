@@ -22,7 +22,7 @@ export VERIFY_RUN_ID=my-change      # one id per verification run; isolates port
 $S                                  # prints usage
 ```
 
-Requirements: the repo venv at `.virtual` (host-side Python for the helper and the test; `VERIFY_PYTHON` overrides it), Docker running, `git` on the host (to stage the fixture repos), `node`/`npx` with `pipeline-worker-container/node_modules` installed (`pnpm install` there if missing), and network access to `content.bibletranslationtools.org` (clones and the source-text archive). No 1Password, R2 or Cloudflare credentials are needed. The S3 mock accepts any key.
+Requirements: any Python 3 on the host as `python3` (the helper and the test use only the standard library; `VERIFY_PYTHON` picks another interpreter, and the test passes its own), Docker running, `git` on the host (to stage the fixture repos), `node`/`npx` with `pipeline-worker-container/node_modules` installed (`pnpm install` there if missing), and network access to `content.bibletranslationtools.org` (clones and the source-text archive). No 1Password, R2 or Cloudflare credentials are needed. The S3 mock accepts any key.
 
 ## Launch
 
@@ -124,9 +124,9 @@ This stops the wrangler dev session it started (the whole process session, by re
 `pipeline-worker/e2e/test_e2e.py` runs the core recipes as one test: it brings a run up with this helper, sends `POST /jobs` for each case, waits for the job to end, and asserts its status, `attempts` and `last_error`, then the exact object set, content types and report findings from `features/`. Python stdlib only.
 
 ```bash
-.virtual/bin/python pipeline-worker/e2e/test_e2e.py                # all cases, about 12 min once images are built
-E2E_CASES=runner_fixture_3jn,runner_nosource_3jn .virtual/bin/python pipeline-worker/e2e/test_e2e.py   # runner only, about 1 min
-E2E_KEEP=1 .virtual/bin/python pipeline-worker/e2e/test_e2e.py     # leave the run up for debugging
+python3 pipeline-worker/e2e/test_e2e.py                # all cases, about 12 min once images are built
+E2E_CASES=runner_fixture_3jn,runner_nosource_3jn python3 pipeline-worker/e2e/test_e2e.py   # runner only, about 1 min
+E2E_KEEP=1 python3 pipeline-worker/e2e/test_e2e.py     # leave the run up for debugging
 ```
 
 - Cases, run in this order: `worker_es_ulb_test` (worker, `es_ulb_test`), `worker_crash_then_retry` (the container is killed on attempt 1; `done` after attempt 2, about 4 min), `worker_crash_every_attempt` (killed on attempts 1 to 3; `failed` after 3, about 3.5 min), `runner_fixture_3jn` (runner, planted findings) and `runner_nosource_3jn` (runner, no source). A layer with no selected case isn't started.
