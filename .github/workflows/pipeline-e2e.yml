@@ -1,0 +1,73 @@
+name: Pipeline e2e
+
+# Runs pipeline-worker/e2e/test_e2e.py: POST /jobs in, reports in a local S3 mock out.
+# Nothing here touches R2, Service Bus or Cloudflare; no secrets are used.
+on:
+  pull_request:
+    paths:
+      - pipeline-worker/**
+      - pipeline-worker-container/**
+      - utilities/**
+      - greekroom/**
+      - smart_edit_distance/**
+      - .github/workflows/pipeline-e2e.yml
+  schedule:
+    - cron: "0 7 * * *" # nightly, all cases (runs from the default branch only)
+  workflow_dispatch:
+    inputs:
+      cases:
+        description: "E2E_CASES (comma list); empty runs all cases"
+        required: false
+        default: ""
+
+concurrency:
+  group: pipeline-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: e2e (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # Pull requests: runner checks (detection, no-source) and the Worker path with one
+        # crash and retry, as two parallel jobs. Nightly and manual runs: every case.
+        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"name":"runner","cases":"runner_fixture_3jn,runner_nosource_3jn"},{"name":"worker","cases":"worker_crash_then_retry"}]' || '[{"name":"all","cases":""}]') }}
+    env:
+      E2E_CASES: ${{ github.event_name == 'workflow_dispatch' && inputs.cases || matrix.cases }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pipeline-worker-container/pnpm-lock.yaml
+
+      - name: Install Worker dependencies
+        working-directory: pipeline-worker-container
+        run: pnpm install --frozen-lockfile
+
+      - name: Run e2e test
+        env:
+          VERIFY_RUN_DIR: ${{ runner.temp }}/greekroom-verify
+        run: python3 -u pipeline-worker/e2e/test_e2e.py
+
+      - name: Upload run logs and evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-e2e-${{ matrix.name }}
+          path: ${{ runner.temp }}/greekroom-verify
+          if-no-files-found: ignore
+          retention-days: 7
